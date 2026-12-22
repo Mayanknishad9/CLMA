@@ -19,13 +19,13 @@ echo " Closed-Loop Multi-Agent Reasoning"
 echo "========================================"
 echo ""
 
-# Rebuild C++ bindings if needed
+# Rebuild C++ bindings if the interpreter that runs the server cannot import them
 BUILD_DIR="$SCRIPT_DIR/build"
-if [ -f "$BUILD_DIR/python_bindings/clma_core.cpython-314-x86_64-linux-gnu.so" ] || \
-   [ -f "$SCRIPT_DIR/python_interface/clma_core.cpython-314-x86_64-linux-gnu.so" ]; then
+if PYTHONPATH="$SCRIPT_DIR/python_interface" "$PYTHON" -c "import clma_core" 2>/dev/null; then
     echo "[✓] Python bindings found"
 else
     echo "[!] Building Python bindings..."
+    mkdir -p "$BUILD_DIR"
     cd "$BUILD_DIR"
     cmake .. > /dev/null 2>&1
     make -j4 clma_core > /dev/null 2>&1
